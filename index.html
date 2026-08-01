@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Zoo Adventure — Interactive Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E1;
+    --card:#FFFDF7;
+    --leaf:#3E8E4F;
+    --leaf-dark:#245C34;
+    --wood:#8B5A2B;
+    --wood-dark:#5E3B1B;
+    --banana:#F5B301;
+    --coral:#E85C41;
+    --sky:#5FBEDE;
+    --ink:#2E2418;
+    --line:#E4D4B0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 8% 10%, rgba(95,190,222,0.18), transparent 40%),
+      radial-gradient(circle at 95% 5%, rgba(245,179,1,0.15), transparent 35%),
+      var(--cream);
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    padding:20px 14px 60px;
+  }
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  /* ===== HEADER ===== */
+  .header{
+    position:relative;
+    background:linear-gradient(180deg,#A97540,var(--wood) 60%,var(--wood-dark));
+    border-radius:22px;
+    padding:26px 26px 22px;
+    box-shadow:0 10px 0 rgba(0,0,0,0.08), inset 0 2px 0 rgba(255,255,255,0.15);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:18px;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .header::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 60px);
+    opacity:0.5;
+  }
+  .brand{position:relative;z-index:1;display:flex;align-items:center;gap:14px;}
+  .brand .paw{font-size:2.6rem;filter:drop-shadow(0 3px 0 rgba(0,0,0,0.15));}
+  .brand h1{
+    font-family:'Baloo 2',cursive;
+    color:#FFF8E7;
+    font-size:2.3rem;
+    line-height:1;
+    margin:0;
+    text-shadow:0 3px 0 rgba(0,0,0,0.2);
+  }
+  .brand h1 span{color:var(--banana);}
+  .brand p{margin:4px 0 0;color:#F3E3C6;font-weight:700;font-size:0.95rem;}
+
+  .idcard{
+    position:relative;z-index:1;
+    background:#FFFDF7;
+    border-radius:14px;
+    padding:12px 16px;
+    min-width:230px;
+    box-shadow:0 4px 0 rgba(0,0,0,0.12);
+    font-weight:700;
+    font-size:0.9rem;
+  }
+  .idcard label{display:block;color:var(--leaf-dark);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;margin-top:6px;}
+  .idcard input{
+    width:100%;border:none;border-bottom:2px dashed var(--line);
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:0.95rem;
+    padding:3px 2px;background:transparent;color:var(--ink);
+  }
+  .idcard input:focus{outline:none;border-bottom-color:var(--coral);}
+
+  /* progress passport */
+  .progress-card{
+    background:#FFFDF7;
+    border-radius:18px;
+    margin:16px 0 22px;
+    padding:14px 18px;
+    box-shadow:0 4px 0 rgba(0,0,0,0.06);
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .progress-card h3{
+    font-family:'Baloo 2',cursive;
+    color:var(--leaf-dark);
+    margin:0;
+    font-size:1.05rem;
+    white-space:nowrap;
+  }
+  .stars{display:flex;gap:4px;flex:1;flex-wrap:wrap;}
+  .star{
+    font-size:1.5rem;
+    color:#E7DCC0;
+    transition:transform .25s ease, color .25s ease;
+    cursor:default;
+  }
+  .star.on{color:var(--banana); transform:scale(1.15) rotate(-6deg);}
+  .progress-count{
+    font-weight:800;color:var(--coral);font-size:0.95rem;
+    background:#FDEDE8;padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ===== SECTION CARD ===== */
+  .section{
+    background:var(--card);
+    border-radius:20px;
+    padding:20px 22px 22px;
+    margin-bottom:20px;
+    border:2px solid var(--line);
+    box-shadow:0 5px 0 rgba(0,0,0,0.04);
+    position:relative;
+  }
+  .section.done{border-color:var(--leaf); box-shadow:0 5px 0 rgba(62,142,79,0.15);}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap;}
+  .sec-num{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--leaf);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2',cursive;font-size:1.1rem;flex:none;
+    box-shadow:0 3px 0 var(--leaf-dark);
+  }
+  .sec-title{
+    font-family:'Baloo 2',cursive;
+    font-size:1.25rem;color:var(--leaf-dark);
+    margin:0;
+  }
+  .tag{
+    font-size:0.68rem;font-weight:800;color:#fff;
+    padding:3px 10px;border-radius:999px;letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  .tag.support{background:var(--sky);}
+  .tag.core{background:var(--leaf);}
+  .tag.challenge{background:var(--coral);}
+  .sec-instr{margin:2px 0 14px 46px;font-weight:700;color:#6b5c40;font-size:0.92rem;}
+  .sec-body{margin-left:0;}
+  .check-tick{
+    position:absolute; top:16px; right:18px;
+    font-size:1.4rem; opacity:0; transform:scale(0.4);
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .section.done .check-tick{opacity:1;transform:scale(1);}
+
+  /* grid of clickable animal tiles (sec1) */
+  .tile-grid{display:flex;flex-wrap:wrap;gap:10px;}
+  .tile{
+    width:78px;height:78px;border-radius:14px;
+    background:#FBF6E8;border:3px solid #E9DDBE;
+    display:flex;align-items:center;justify-content:center;
+    font-size:2rem;cursor:pointer;user-select:none;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+    position:relative;
+  }
+  .tile:hover{transform:translateY(-3px);}
+  .tile.circled{border-color:var(--coral); border-style:solid; box-shadow:0 0 0 3px rgba(232,92,65,0.18);background:#FFF3EE;}
+  .tile.circled::after{
+    content:"";position:absolute;inset:-6px;border:3px solid var(--coral);border-radius:50%;
+  }
+  .tile.wrong-shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+  .mini-btn{
+    margin-top:12px;
+    background:var(--leaf);color:#fff;border:none;border-radius:999px;
+    padding:9px 20px;font-weight:800;font-family:'Nunito',sans-serif;font-size:0.88rem;
+    cursor:pointer;box-shadow:0 3px 0 var(--leaf-dark);
+  }
+  .mini-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--leaf-dark);}
+  .mini-btn.secondary{background:var(--sky);box-shadow:0 3px 0 #2E8DAF;}
+  .feedback{
+    margin-top:10px;font-weight:800;font-size:0.9rem;min-height:1.2em;
+  }
+  .feedback.good{color:var(--leaf-dark);}
+  .feedback.bad{color:var(--coral);}
+
+  /* matching sec2 */
+  .match-wrap{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between;}
+  .match-col{display:flex;flex-direction:column;gap:8px;min-width:190px;flex:1;}
+  .match-item{
+    display:flex;align-items:center;gap:8px;
+    background:#FBF6E8;border:2px solid #E9DDBE;border-radius:12px;
+    padding:8px 12px;cursor:pointer;font-weight:700;font-size:0.92rem;
+    transition:all .15s ease;
+  }
+  .match-item .em{font-size:1.4rem;}
+  .match-item.selected{border-color:var(--sky);background:#EAF7FC;}
+  .match-item.matched{border-color:var(--leaf);background:#EAF6EC;cursor:default;opacity:0.85;}
+  .match-item.wrong{animation:shake .35s;border-color:var(--coral);}
+
+  /* table sec3 */
+  table.likes-table{width:100%;border-collapse:collapse;margin-top:4px;}
+  table.likes-table th{
+    background:var(--leaf);color:#fff;font-family:'Baloo 2',cursive;font-weight:500;
+    padding:8px;font-size:0.9rem;
+  }
+  table.likes-table th:first-child{border-radius:10px 0 0 0;}
+  table.likes-table th:last-child{border-radius:0 10px 0 0;}
+  table.likes-table td{
+    padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;
+  }
+  .row-em{font-size:1.4rem;}
+  .pick{width:26px;height:26px;border-radius:8px;border:2px solid #D8C9A3;cursor:pointer;background:#fff;}
+  .pick.chosen-good{background:var(--leaf);border-color:var(--leaf-dark);}
+  .pick.chosen-bad{background:#F6D8CE;border-color:var(--coral);}
+
+  /* choose sec4 */
+  .choose-item{margin-bottom:14px;}
+  .choose-q{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .opt-pair{display:inline-flex;gap:6px;}
+  .opt{
+    border:2px solid #D8C9A3;background:#FBF6E8;padding:6px 14px;border-radius:999px;
+    cursor:pointer;font-weight:800;font-size:0.85rem;transition:all .15s;
+  }
+  .opt.picked-right{background:var(--leaf);border-color:var(--leaf-dark);color:#fff;}
+  .opt.picked-wrong{background:#F6D8CE;border-color:var(--coral);color:var(--coral);}
+
+  /* ask & answer sec5 */
+  .qa-item{
+    background:#FBF6E8;border-radius:12px;padding:10px 14px;margin-bottom:10px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .qa-item .qtext{font-weight:700;flex:1;min-width:160px;}
+  .yn{display:flex;gap:8px;}
+  .yn button{
+    border:2px solid #D8C9A3;background:#fff;border-radius:999px;padding:6px 12px;
+    font-weight:800;font-size:0.8rem;cursor:pointer;
+  }
+  .yn button.right{background:var(--leaf);border-color:var(--leaf-dark);color:#fff;}
+  .yn button.wrong{background:#F6D8CE;border-color:var(--coral);color:var(--coral);}
+
+  /* true false sec6 */
+  .croc-box{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+  .croc-emoji{font-size:3.4rem;flex:none;}
+  .croc-story{
+    background:#EAF7FC;border-radius:12px;padding:12px 16px;font-weight:700;font-size:0.92rem;
+    max-width:280px;line-height:1.5;
+  }
+  table.tf-table{border-collapse:collapse;flex:1;min-width:260px;}
+  table.tf-table th{font-family:'Baloo 2',cursive;color:var(--leaf-dark);padding:4px 10px;font-weight:500;}
+  table.tf-table td{padding:6px 10px;font-weight:700;border-bottom:1px dashed var(--line);}
+  .tfbtn{width:26px;height:26px;border-radius:6px;border:2px solid #D8C9A3;background:#fff;cursor:pointer;}
+  .tfbtn.right{background:var(--leaf);border-color:var(--leaf-dark);}
+
+  /* sentence builder sec7 */
+  .sentence-row{margin-bottom:16px;}
+  .word-bank{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .word-chip{
+    background:var(--banana);color:#5b3d00;font-weight:800;border-radius:10px;
+    padding:6px 12px;cursor:pointer;box-shadow:0 3px 0 #b17f00;font-size:0.9rem;
+    user-select:none;
+  }
+  .word-chip.used{opacity:0.35;pointer-events:none;}
+  .built-line{
+    min-height:40px;border:2px dashed var(--line);border-radius:10px;
+    display:flex;gap:6px;align-items:center;padding:6px 10px;flex-wrap:wrap;background:#FBF6E8;
+  }
+  .built-line .word-chip{cursor:pointer;box-shadow:0 2px 0 #b17f00;}
+  .sent-check{font-size:0.85rem;font-weight:800;margin-top:4px;min-height:1.2em;}
+
+  /* fix mistake sec8 */
+  .fix-item{margin-bottom:12px;}
+  .fix-wrong{
+    background:#FDEDE8;color:var(--coral);font-weight:700;padding:8px 12px;border-radius:10px 10px 0 0;
+    text-decoration:line-through;font-size:0.92rem;
+  }
+  .fix-input{
+    width:100%;border:2px solid var(--line);border-top:none;border-radius:0 0 10px 10px;
+    padding:9px 12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.92rem;
+    background:#fff;
+  }
+  .fix-input:focus{outline:none;border-color:var(--leaf);}
+  .fix-input.correct{border-color:var(--leaf);background:#EAF6EC;}
+
+  /* writing sec9 */
+  .tier-grid{display:flex;gap:16px;flex-wrap:wrap;}
+  .tier-box{flex:1;min-width:220px;background:#FBF6E8;border-radius:14px;padding:14px;}
+  .tier-box h4{margin:0 0 8px;font-family:'Baloo 2',cursive;font-size:1rem;}
+  .tier-box.support h4{color:var(--sky);}
+  .tier-box.core h4{color:var(--leaf-dark);}
+  .tier-box.challenge h4{color:var(--coral);}
+  .tier-box textarea, .tier-box input[type=text]{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+    font-family:'Nunito',sans-serif;font-weight:600;font-size:0.85rem;margin-bottom:6px;resize:vertical;
+  }
+
+  /* draw sec10 */
+  .draw-area{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+  canvas{
+    background:#fff;border-radius:14px;border:2px dashed var(--sky);touch-action:none;
+    box-shadow:inset 0 0 0 6px #FBF6E8;
+  }
+  .draw-tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 2px #ccc;}
+  .swatch.active{box-shadow:0 0 0 2px var(--ink);}
+  .write-lines{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px;}
+  .write-lines input{
+    border:none;border-bottom:2px dashed var(--line);background:transparent;
+    font-family:'Nunito',sans-serif;font-weight:700;padding:6px 2px;font-size:0.92rem;
+  }
+  .write-lines input:focus{outline:none;border-bottom-color:var(--coral);}
+
+  /* I can / reward footer */
+  .footer-grid{display:flex;gap:18px;flex-wrap:wrap;}
+  .footer-box{flex:1;min-width:230px;background:#FFFDF7;border:2px solid var(--line);border-radius:18px;padding:16px 18px;}
+  .footer-box h3{font-family:'Baloo 2',cursive;color:var(--wood-dark);margin:0 0 10px;font-size:1.1rem;}
+  .can-item{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-weight:700;font-size:0.88rem;cursor:pointer;}
+  .can-box{width:20px;height:20px;border-radius:6px;border:2px solid #D8C9A3;flex:none;display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:#fff;}
+  .can-box.on{background:var(--leaf);border-color:var(--leaf-dark);}
+  .mood-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;font-size:0.9rem;}
+  .mood-emoji{font-size:1.5rem;}
+
+  .celebrate{
+    text-align:center;font-family:'Baloo 2',cursive;color:var(--leaf-dark);
+    font-size:1.3rem;margin:26px 0 4px;opacity:0;transition:opacity .4s;
+  }
+  .celebrate.show{opacity:1;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="brand">
+      <span class="paw">🐒</span>
+      <div>
+        <h1>The Zoo <span>Adventure</span></h1>
+        <p>Let's learn about animals and what they like! 🦜</p>
+      </div>
+    </div>
+    <div class="idcard">
+      <label>Name</label>
+      <input type="text" id="kidName" placeholder="Type your name...">
+      <label>Class</label>
+      <input type="text" id="kidClass" placeholder="Your class...">
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <h3>🐾 My Progress</h3>
+    <div class="stars" id="starsRow"></div>
+    <div class="progress-count" id="progressCount">0 / 10 activities</div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section" id="sec1">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">1</span>
+      <h2 class="sec-title">Find and Circle</h2>
+      <span class="tag support">Support</span>
+    </div>
+    <p class="sec-instr">Tap every zoo animal to circle it. Watch out for things that aren't animals!</p>
+    <div class="tile-grid" id="tileGrid"></div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section" id="sec2">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">2</span>
+      <h2 class="sec-title">Match the Animal to Its Food</h2>
+      <span class="tag support">Support</span>
+    </div>
+    <p class="sec-instr">Tap an animal, then tap the food it likes.</p>
+    <div class="match-wrap">
+      <div class="match-col" id="animalCol"></div>
+      <div class="match-col" id="foodCol"></div>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section" id="sec3">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">3</span>
+      <h2 class="sec-title">Likes or Doesn't Like?</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Look at each animal's food, then tick the right box.</p>
+    <table class="likes-table">
+      <tr><th>Animal</th><th>Food</th><th>Likes 🙂</th><th>Doesn't like 🙁</th></tr>
+      <tbody id="likesBody"></tbody>
+    </table>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section" id="sec4">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">4</span>
+      <h2 class="sec-title">Choose</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Tap the correct answer.</p>
+    <div id="chooseList"></div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section" id="sec5">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">5</span>
+      <h2 class="sec-title">Ask and Answer</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Look and answer.</p>
+    <div id="qaList"></div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section" id="sec6">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">6</span>
+      <h2 class="sec-title">Read and Tick</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Read about the animal and tick True or False.</p>
+    <div class="croc-box">
+      <div class="croc-emoji">🐊</div>
+      <div class="croc-story">This is Croc. He likes meat and fish. He doesn't like bananas. He lives near the water.</div>
+      <table class="tf-table">
+        <tr><th></th><th>True</th><th>False</th></tr>
+        <tbody id="tfBody"></tbody>
+      </table>
+    </div>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section" id="sec7">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">7</span>
+      <h2 class="sec-title">Sentence Builder</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Tap the words in order to build the sentence.</p>
+    <div id="sentenceList"></div>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <div class="section" id="sec8">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">8</span>
+      <h2 class="sec-title">Fix the Mistake</h2>
+      <span class="tag challenge">Challenge</span>
+    </div>
+    <p class="sec-instr">Find and write the correct sentence.</p>
+    <div id="fixList"></div>
+    <div class="feedback" id="fb8"></div>
+  </div>
+
+  <!-- SECTION 9 -->
+  <div class="section" id="sec9">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">9</span>
+      <h2 class="sec-title">Writing Time</h2>
+    </div>
+    <p class="sec-instr">Pick your level and write about your favourite zoo animal.</p>
+    <div class="tier-grid">
+      <div class="tier-box support">
+        <h4>Support</h4>
+        <label style="font-size:0.8rem;">My animal is a ___</label>
+        <input type="text" data-w9 placeholder="e.g. tiger">
+        <label style="font-size:0.8rem;">It likes ___</label>
+        <input type="text" data-w9 placeholder="e.g. meat">
+        <label style="font-size:0.8rem;">It doesn't like ___</label>
+        <input type="text" data-w9 placeholder="e.g. bananas">
+      </div>
+      <div class="tier-box core">
+        <h4>Core</h4>
+        <p style="font-size:0.78rem;margin:0 0 6px;color:#6b5c40;">Write 4 sentences about your favourite animal.</p>
+        <textarea rows="4" data-w9 placeholder="1. My favourite animal is...&#10;2. ...&#10;3. ...&#10;4. ..."></textarea>
+      </div>
+      <div class="tier-box challenge">
+        <h4>Challenge</h4>
+        <p style="font-size:0.78rem;margin:0 0 6px;color:#6b5c40;">Write 6+ sentences: likes/doesn't like, where it lives, what it looks like, one extra fact.</p>
+        <textarea rows="5" data-w9 placeholder="Write your paragraph here..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 10 -->
+  <div class="section" id="sec10">
+    <span class="check-tick">✅</span>
+    <div class="sec-head">
+      <span class="sec-num">10</span>
+      <h2 class="sec-title">Draw and Write</h2>
+      <span class="tag core">Core</span>
+    </div>
+    <p class="sec-instr">Draw your favourite zoo animal. Then write 3 sentences about it.</p>
+    <div class="draw-area">
+      <div>
+        <canvas id="drawCanvas" width="260" height="200"></canvas>
+        <div class="draw-tools">
+          <div class="swatch active" style="background:#2E2418" data-color="#2E2418"></div>
+          <div class="swatch" style="background:#E85C41" data-color="#E85C41"></div>
+          <div class="swatch" style="background:#F5B301" data-color="#F5B301"></div>
+          <div class="swatch" style="background:#3E8E4F" data-color="#3E8E4F"></div>
+          <div class="swatch" style="background:#5FBEDE" data-color="#5FBEDE"></div>
+          <button class="mini-btn secondary" id="clearCanvas" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="write-lines">
+        <input type="text" data-w10 placeholder="1. ______________________">
+        <input type="text" data-w10 placeholder="2. ______________________">
+        <input type="text" data-w10 placeholder="3. ______________________">
+      </div>
+    </div>
+  </div>
+
+  <div class="celebrate" id="celebrate">🎉 Amazing work, zookeeper! You finished the whole adventure! 🎉</div>
+
+  <!-- FOOTER: I Can / How did I do -->
+  <div class="footer-grid">
+    <div class="footer-box">
+      <h3>🌟 I Can...</h3>
+      <div id="iCanList"></div>
+    </div>
+    <div class="footer-box">
+      <h3>🏆 How did I do?</h3>
+      <div class="mood-row" data-mood="great"><span class="mood-emoji">😄</span> Awesome!</div>
+      <div class="mood-row" data-mood="good"><span class="mood-emoji">🙂</span> Good job!</div>
+      <div class="mood-row" data-mood="practice"><span class="mood-emoji">😕</span> I need more practice.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- shared state ---------- */
+const completed = new Set();
+function markDone(n, isDone){
+  const sec = document.getElementById('sec'+n);
+  if(isDone){ completed.add(n); sec.classList.add('done'); }
+  else { completed.delete(n); sec.classList.remove('done'); }
+  renderProgress();
+}
+function renderProgress(){
+  const row = document.getElementById('starsRow');
+  row.innerHTML='';
+  for(let i=1;i<=10;i++){
+    const s=document.createElement('span');
+    s.className='star'+(completed.has(i)?' on':'');
+    s.textContent='★';
+    row.appendChild(s);
+  }
+  document.getElementById('progressCount').textContent = completed.size+' / 10 activities';
+  const cel = document.getElementById('celebrate');
+  if(completed.size===10) cel.classList.add('show'); else cel.classList.remove('show');
+}
+renderProgress();
+
+/* ---------- SECTION 1: Find and Circle ---------- */
+const animals1 = [
+  {e:'🦓',ok:true},{e:'🐒',ok:true},{e:'🦛',ok:true},{e:'🦜',ok:true},{e:'🐅',ok:true},
+  {e:'🐍',ok:true},{e:'🐊',ok:true},{e:'🐻',ok:true},{e:'🐟',ok:true},
+  {e:'🪑',ok:false},{e:'🍎',ok:false},{e:'🥪',ok:false},{e:'🥕',ok:false},{e:'✏️',ok:false},{e:'🪵',ok:false}
+];
+const tileGrid = document.getElementById('tileGrid');
+animals1.sort(()=>Math.random()-0.5).forEach(a=>{
+  const d=document.createElement('div');
+  d.className='tile';
+  d.textContent=a.e;
+  d.addEventListener('click',()=>{
+    if(a.ok){
+      d.classList.toggle('circled');
+    } else {
+      d.classList.add('wrong-shake');
+      setTimeout(()=>d.classList.remove('wrong-shake'),350);
+    }
+    checkSec1();
+  });
+  tileGrid.appendChild(d);
+});
+function checkSec1(){
+  const total = animals1.filter(a=>a.ok).length;
+  const done = [...tileGrid.querySelectorAll('.tile.circled')].length;
+  document.getElementById('fb1').textContent = done? `${done} / ${total} animals circled 🐾`:'';
+  document.getElementById('fb1').className='feedback good';
+  markDone(1, done===total);
+}
+
+/* ---------- SECTION 2: Matching ---------- */
+const pairs2 = [
+  {id:'zebra', label:'Zebra', em:'🦓', food:'sausages'},
+  {id:'monkey', label:'Monkey', em:'🐒', food:'bananas'},
+  {id:'hippo', label:'Hippo', em:'🦛', food:'meat'},
+  {id:'parrot', label:'Parrot', em:'🦜', food:'sandwiches'},
+  {id:'tiger', label:'Tiger', em:'🐅', food:'carrots'}
+];
+const foods2 = [
+  {food:'bananas', label:'Bananas', em:'🍌'},
+  {food:'sausages', label:'Sausages', em:'🌭'},
+  {food:'sandwiches', label:'Sandwiches', em:'🥪'},
+  {food:'carrots', label:'Carrots', em:'🥕'},
+  {food:'meat', label:'Meat / Chicken', em:'🍗'}
+];
+const animalCol = document.getElementById('animalCol');
+const foodCol = document.getElementById('foodCol');
+let selAnimal=null, matched2 = new Set();
+
+pairs2.forEach(p=>{
+  const d=document.createElement('div');
+  d.className='match-item'; d.dataset.id=p.id;
+  d.innerHTML=`<span class="em">${p.em}</span> ${p.label}`;
+  d.addEventListener('click',()=>{
+    if(d.classList.contains('matched')) return;
+    document.querySelectorAll('#animalCol .match-item').forEach(x=>x.classList.remove('selected'));
+    selAnimal=p; d.classList.add('selected');
+  });
+  animalCol.appendChild(d);
+});
+foods2.sort(()=>Math.random()-0.5).forEach(f=>{
+  const d=document.createElement('div');
+  d.className='match-item'; d.dataset.food=f.food;
+  d.innerHTML=`<span class="em">${f.em}</span> ${f.label}`;
+  d.addEventListener('click',()=>{
+    if(!selAnimal || d.classList.contains('matched')) return;
+    if(selAnimal.food===f.food){
+      const animalEl = animalCol.querySelector(`[data-id="${selAnimal.id}"]`);
+      animalEl.classList.remove('selected'); animalEl.classList.add('matched');
+      d.classList.add('matched');
+      matched2.add(selAnimal.id);
+      document.getElementById('fb2').textContent = `${matched2.size} / 5 matched! ✅`;
+      document.getElementById('fb2').className='feedback good';
+      selAnimal=null;
+      markDone(2, matched2.size===5);
+    } else {
+      d.classList.add('wrong');
+      setTimeout(()=>d.classList.remove('wrong'),350);
+    }
+  });
+  foodCol.appendChild(d);
+});
+
+/* ---------- SECTION 3: Likes table ---------- */
+const foodEmoji = {sausages:'🌭',bananas:'🍌',meat:'🍗',sandwiches:'🥪',carrots:'🥕'};
+const likesBody = document.getElementById('likesBody');
+let likes3=0;
+pairs2.forEach(p=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML = `<td><span class="row-em">${p.em}</span><br>${p.label}</td>
+    <td><span class="row-em">${foodEmoji[p.food]}</span></td>
+    <td><button class="pick" data-choice="like"></button></td>
+    <td><button class="pick" data-choice="dislike"></button></td>`;
+  const likeBtn = tr.querySelector('[data-choice="like"]');
+  const dislikeBtn = tr.querySelector('[data-choice="dislike"]');
+  let chosen=false;
+  likeBtn.addEventListener('click',()=>{
+    if(chosen) return; chosen=true;
+    likeBtn.classList.add('chosen-good');
+    likes3++;
+    document.getElementById('fb3').textContent = `${likes3} / 5 correct 🙂`;
+    document.getElementById('fb3').className='feedback good';
+    markDone(3, likes3===5);
+  });
+  dislikeBtn.addEventListener('click',()=>{
+    if(chosen) return; chosen=true;
+    dislikeBtn.classList.add('chosen-bad');
+    document.getElementById('fb3').textContent = `Hmm, look again — every animal here likes the food shown!`;
+    document.getElementById('fb3').className='feedback bad';
+  });
+  likesBody.appendChild(tr);
+});
+
+/* ---------- SECTION 4: Choose ---------- */
+const choose4 = [
+  {q:'The zebra', em:'🦓 🌭', correct:'likes'},
+  {q:'The hippo', em:'🦛 🍌', correct:"doesn't like"},
+  {q:'The parrot', em:'🦜 🥪', correct:'likes'},
+  {q:'The tiger', em:'🐅 🥕', correct:'likes'}
+];
+const chooseList = document.getElementById('chooseList');
+let choose4done=0;
+choose4.forEach((c,i)=>{
+  const d=document.createElement('div');
+  d.className='choose-item';
+  d.innerHTML = `<div class="choose-q">${i+1}. ${c.q} <span>${c.em}</span>
+    <span class="opt-pair">
+      <button class="opt" data-v="likes">likes</button>
+      <button class="opt" data-v="doesn't like">doesn't like</button>
+    </span></div>`;
+  const btns = d.querySelectorAll('.opt');
+  let picked=false;
+  btns.forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(picked) return;
+      if(b.dataset.v===c.correct){
+        picked=true; b.classList.add('picked-right'); choose4done++;
+        markDone(4, choose4done===choose4.length);
+        document.getElementById('fb4').textContent=`${choose4done} / ${choose4.length} correct ✅`;
+        document.getElementById('fb4').className='feedback good';
+      } else {
+        b.classList.add('picked-wrong');
+        setTimeout(()=>b.classList.remove('picked-wrong'),500);
+      }
+    });
+  });
+  chooseList.appendChild(d);
+});
+
+/* ---------- SECTION 5: Ask and Answer ---------- */
+const qa5 = [
+  {q:'Does the monkey like bananas?', em:'🐒 🍌', correct:'yes'},
+  {q:'Does the parrot like sandwiches?', em:'🦜 🥪', correct:'yes'},
+  {q:'Does the zebra like carrots?', em:'🦓 🥕', correct:'no'}
+];
+const qaList = document.getElementById('qaList');
+let qa5done=0;
+qa5.forEach(item=>{
+  const d=document.createElement('div');
+  d.className='qa-item';
+  d.innerHTML=`<span class="qtext">${item.q} <span style="font-size:1.2rem;">${item.em}</span></span>
+   <span class="yn">
+     <button data-v="yes">Yes, it does.</button>
+     <button data-v="no">No, it doesn't.</button>
+   </span>`;
+  let picked=false;
+  d.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(picked) return;
+      if(b.dataset.v===item.correct){
+        picked=true; b.classList.add('right'); qa5done++;
+        markDone(5, qa5done===qa5.length);
+        document.getElementById('fb5').textContent=`${qa5done} / ${qa5.length} correct ✅`;
+        document.getElementById('fb5').className='feedback good';
+      } else {
+        b.classList.add('wrong');
+        setTimeout(()=>b.classList.remove('wrong'),500);
+      }
+    });
+  });
+  qaList.appendChild(d);
+});
+
+/* ---------- SECTION 6: True/False ---------- */
+const tf6 = [
+  'This is Croc.', 'He likes meat and fish.', "He doesn't like bananas.", 'He lives near the water.'
+];
+const tfBody = document.getElementById('tfBody');
+let tf6done=0;
+tf6.forEach(sent=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML = `<td>${sent}</td><td><button class="tfbtn" data-v="true"></button></td><td><button class="tfbtn" data-v="false"></button></td>`;
+  let picked=false;
+  tr.querySelectorAll('.tfbtn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(picked) return;
+      if(b.dataset.v==='true'){
+        picked=true; b.classList.add('right'); tf6done++;
+        markDone(6, tf6done===tf6.length);
+        document.getElementById('fb6').textContent=`${tf6done} / ${tf6.length} — all true, just like the story says! ✅`;
+        document.getElementById('fb6').className='feedback good';
+      } else {
+        b.style.background='#F6D8CE';
+        setTimeout(()=>b.style.background='',450);
+      }
+    });
+  });
+  tfBody.appendChild(tr);
+});
+
+/* ---------- SECTION 7: Sentence Builder ---------- */
+const sentences7 = [
+  {words:['bananas','the','monkey','likes'], correct:['the','monkey','likes','bananas']},
+  {words:['like','parrot','sandwiches',"doesn't",'the'], correct:['the','parrot',"doesn't",'like','sandwiches']},
+  {words:['meat','tiger','the','likes'], correct:['the','tiger','likes','meat']}
+];
+const sentenceList = document.getElementById('sentenceList');
+let sent7done = new Set();
+sentences7.forEach((s,idx)=>{
+  const wrap=document.createElement('div');
+  wrap.className='sentence-row';
+  const bank=document.createElement('div');
+  bank.className='word-bank';
+  const built=document.createElement('div');
+  built.className='built-line';
+  const status=document.createElement('div');
+  status.className='sent-check';
+  let builtWords=[];
+  const shuffled=[...s.words].sort(()=>Math.random()-0.5);
+  shuffled.forEach(w=>{
+    const chip=document.createElement('span');
+    chip.className='word-chip';
+    chip.textContent=w;
+    chip.addEventListener('click',()=>{
+      if(chip.classList.contains('used')) return;
+      chip.classList.add('used');
+      builtWords.push(w);
+      const bchip=document.createElement('span');
+      bchip.className='word-chip';
+      bchip.textContent=w;
+      bchip.addEventListener('click',()=>{
+        // remove from built, restore original
+        const i=builtWords.indexOf(w);
+        if(i>-1) builtWords.splice(i,1);
+        bchip.remove();
+        chip.classList.remove('used');
+        evalSentence();
+      });
+      built.appendChild(bchip);
+      evalSentence();
+    });
+    bank.appendChild(chip);
+  });
+  function evalSentence(){
+    if(builtWords.length===s.correct.length){
+      const ok = builtWords.every((w,i)=>w===s.correct[i]);
+      if(ok){
+        status.textContent='Perfect sentence! ✅ "'+capitalize(builtWords.join(' '))+'."';
+        status.style.color='var(--leaf-dark)';
+        sent7done.add(idx);
+      } else {
+        status.textContent='Not quite the right order — try again!';
+        status.style.color='var(--coral)';
+        sent7done.delete(idx);
+      }
+    } else {
+      status.textContent='';
+      sent7done.delete(idx);
+    }
+    markDone(7, sent7done.size===sentences7.length);
+  }
+  function capitalize(str){return str.charAt(0).toUpperCase()+str.slice(1);}
+  wrap.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">${idx+1}.</div>`;
+  wrap.appendChild(bank);
+  wrap.appendChild(built);
+  wrap.appendChild(status);
+  sentenceList.appendChild(wrap);
+});
+
+/* ---------- SECTION 8: Fix the Mistake ---------- */
+const fixes8 = [
+  {wrong:'The tiger like carrots.', correct:'the tiger likes carrots'},
+  {wrong:'The monkey don\u2019t like bananas.', correct:'the monkey doesn\u2019t like bananas'},
+  {wrong:'The zebra likes peas.', correct:'the zebra likes sausages'}
+];
+const fixList = document.getElementById('fixList');
+let fix8done = new Set();
+fixes8.forEach((f,i)=>{
+  const wrap=document.createElement('div');
+  wrap.className='fix-item';
+  wrap.innerHTML = `<div class="fix-wrong">${i+1}. ${f.wrong}</div>
+    <input class="fix-input" type="text" placeholder="Write the correct sentence...">`;
+  const input = wrap.querySelector('input');
+  input.addEventListener('input',()=>{
+    const norm = input.value.trim().toLowerCase().replace(/[.!]/g,'').replace(/'/g,'\u2019');
+    if(norm===f.correct){
+      input.classList.add('correct');
+      fix8done.add(i);
+    } else {
+      input.classList.remove('correct');
+      fix8done.delete(i);
+    }
+    markDone(8, fix8done.size===fixes8.length);
+  });
+  fixList.appendChild(wrap);
+});
+
+/* ---------- SECTION 9: Writing (any tier non-empty marks done) ---------- */
+document.querySelectorAll('[data-w9]').forEach(el=>{
+  el.addEventListener('input',()=>{
+    const anyFilled = [...document.querySelectorAll('[data-w9]')].some(x=>x.value.trim().length>3);
+    markDone(9, anyFilled);
+  });
+});
+
+/* ---------- SECTION 10: draw + write ---------- */
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+ctx.lineWidth=4; ctx.lineCap='round'; ctx.strokeStyle='#2E2418';
+let drawing=false, hasDrawn=false, curColor='#2E2418';
+function pos(e){
+  const r=canvas.getBoundingClientRect();
+  const t = e.touches? e.touches[0]:e;
+  return {x:(t.clientX-r.left)*(canvas.width/r.width), y:(t.clientY-r.top)*(canvas.height/r.height)};
+}
+function start(e){ drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault();}
+function move(e){ if(!drawing) return; const p=pos(e); ctx.strokeStyle=curColor; ctx.lineTo(p.x,p.y); ctx.stroke(); hasDrawn=true; check10(); e.preventDefault();}
+function end(){ drawing=false; }
+canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',end);
+document.querySelectorAll('.swatch').forEach(s=>{
+  s.addEventListener('click',()=>{
+    document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));
+    s.classList.add('active'); curColor=s.dataset.color;
+  });
+});
+document.getElementById('clearCanvas').addEventListener('click',()=>{
+  ctx.clearRect(0,0,canvas.width,canvas.height); hasDrawn=false; check10();
+});
+document.querySelectorAll('[data-w10]').forEach(el=>el.addEventListener('input',check10));
+function check10(){
+  const linesFilled = [...document.querySelectorAll('[data-w10]')].filter(x=>x.value.trim().length>1).length;
+  markDone(10, hasDrawn && linesFilled>=2);
+}
+
+/* ---------- Footer: I Can list ---------- */
+const canItems = [
+  'I can name zoo animals.',
+  'I can say what animals like.',
+  "I can say what animals don't like.",
+  'I can ask: Does ... like ...?',
+  'I can write sentences.'
+];
+const iCanList = document.getElementById('iCanList');
+canItems.forEach(txt=>{
+  const d=document.createElement('div');
+  d.className='can-item';
+  d.innerHTML=`<span class="can-box"></span>${txt}`;
+  d.addEventListener('click',()=>{
+    const box=d.querySelector('.can-box');
+    box.classList.toggle('on');
+    box.textContent = box.classList.contains('on')?'✓':'';
+  });
+  iCanList.appendChild(d);
+});
+
+/* mood select */
+document.querySelectorAll('.mood-row').forEach(row=>{
+  row.addEventListener('click',()=>{
+    document.querySelectorAll('.mood-row').forEach(r=>r.style.background='');
+    row.style.background='#FDF0D5';
+    row.style.borderRadius='10px';
+  });
+});
+</script>
+</body>
+</html>
